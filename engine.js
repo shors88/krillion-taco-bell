@@ -19,5 +19,10 @@ export function selectRound(questions,recent=[],random=Math.random) {
  const old=shuffle(questions.filter(q=>recent.includes(q.id)),random);
  return [...unseen,...old].slice(0,7);
 }
-export function rarity(score){return score>=85?'Deep cut':score>=60?'Extra spicy':score>=35?'Fan favorite':'Classic';}
+export const TIERS=[
+ {name:'Miss',min:0,emoji:'⬛'},{name:'Burrito',min:1,emoji:'🌯'},{name:'Chalupa',min:35,emoji:'🌮'},
+ {name:'Crunchwrap',min:60,emoji:'🫓'},{name:'Mexican Pizza',min:85,emoji:'🍕'},{name:'Golden Burrito',min:95,emoji:'🏆'}
+];
+export function tier(score){return [...TIERS].reverse().find(t=>score>=t.min);}
+export function rarity(score){return tier(score).name;}
 export function rank(score){return score>=560?'Bell legend':score>=420?'Sauce boss':score>=280?'Drive-thru regular':score>=140?'Late-night enthusiast':'Fresh to the Bell';}
