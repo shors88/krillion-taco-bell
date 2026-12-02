@@ -3,7 +3,7 @@ import {matchAnswer, selectRound, rank, tier, TIERS, pointsFor} from './engine.j
 
 const ROUND_SIZE = 7;
 const SECONDS = 25;
-const RECENT_LIMIT = 21;
+const RECENT_LIMIT = 14;
 const app = document.querySelector('#app');
 const rules = document.querySelector('#rules');
 const announcement = document.querySelector('#announcement');
