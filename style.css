@@ -34,3 +34,9 @@ body.is-home main{display:flex;align-items:center;justify-content:center}
 .result-card details{text-align:left}
 .heat-scale span:nth-child(5){border-color:#ffd36e}
 @media(max-width:600px){.begin{padding:16px 40px;font-size:26px}.home-links{gap:16px;flex-wrap:wrap}.wordmark{text-shadow:3px 3px 0 #e5547a,6px 6px 0 #2a0f3b}}
+/* ---- wrong guess ---- */
+.shake{animation:shake .45s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-10px)}40%,60%{transform:translateX(10px)}}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}}
+#guess-note.wrong{color:#ffb5b5}
+.shake .answer-row input{border-color:#ffb5b5}

@@ -106,7 +106,7 @@ function renderQuestion() {
           <input id="answer" name="answer" placeholder="Type one answer…" maxlength="80" autocapitalize="off" spellcheck="false">
           <button class="primary" type="submit">Lock it in</button>
         </div>
-        <div class="input-bottom"><span>One shot per prompt. Press Enter to submit.</span><button type="button" class="text-button" id="skip">Skip</button></div>
+        <div class="input-bottom"><span id="guess-note">Not on the list? The screen shakes and you guess again.</span><button type="button" class="text-button" id="skip">Skip</button></div>
       </form>
     </div>
     <div class="heat-scale" aria-label="Point scale">${TIERS.slice(1).map(t => `<span>${t.name}</span>`).join('')}</div>
@@ -138,15 +138,31 @@ function startTimer() {
 
 function submit(raw, how) {
   if (!state || state.answered) return;
-  state.answered = true;
-  stopTimer();
   const q = state.round[state.index];
   const input = raw.trim();
   const match = input ? matchAnswer(input, q.answers) : null;
+  // A guess that isn't on the list shakes the screen and lets you try again.
+  if (!match && how === 'answer') { reject(input); return; }
+  state.answered = true;
+  stopTimer();
   const t = match ? tier(match.score) : TIERS[0];
-  const points = t.points;
-  state.results.push({q, input, match, points, how, t});
+  state.results.push({q, input: match ? input : '', match, points: t.points, how, t});
   renderResult();
+}
+
+function reject(input) {
+  const wrap = app.querySelector('.game-wrap');
+  const field = app.querySelector('#answer');
+  const note = app.querySelector('#guess-note');
+  wrap.classList.remove('shake');
+  void wrap.offsetWidth; // restart the animation
+  wrap.classList.add('shake');
+  if (navigator.vibrate) navigator.vibrate(120);
+  note.textContent = `“${input}” isn’t on the menu. Try again.`;
+  note.classList.add('wrong');
+  field.value = '';
+  field.focus();
+  announce(`${input} is not on the list. Try again.`);
 }
 
 function renderResult() {
