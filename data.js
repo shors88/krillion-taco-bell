@@ -2,7 +2,8 @@
 export const sources={
  tacos:'https://www.tacobell.com/food/tacos',burritos:'https://www.tacobell.com/food/burritos',specialties:'https://www.tacobell.com/food/specialties',sides:'https://www.tacobell.com/food/snacks-sweets',veggie:'https://www.tacobell.com/food/vegetarian',breakfast:'https://www.tacobell.com/food/breakfast',drinks:'https://www.tacobell.com/food/drinks',
  decades:'https://www.tacobell.com/newsroom/taco-bell-brings-back-nostalgic-fan-favorites-in-nationwide-decades-menu',
- retired:'https://www.tacobell.com/newsroom/taco-bell-is-revamping-its-menu'
+ retired:'https://www.tacobell.com/newsroom/taco-bell-is-revamping-its-menu',
+ menu:'https://www.tacobell.com/food'
 };
 const item=(name,score,tags,aliases=[])=>({name,score,tags:tags.split(' '),aliases});
 export const items=[
@@ -32,16 +33,16 @@ export const items=[
  item('Nachos Supreme',65,'retired supreme nachos'),item('Beefy Fritos Burrito',80,'retired burrito'),item('Spicy Tostada',85,'retired veggie'),
  item('Triple Layer Nachos',90,'retired nachos',['triple layer nacho']),item('Cheesy Potato Loaded Griller',90,'retired potato cheese',['loaded potato griller']),
  item('Beefy Nacho Loaded Griller',90,'retired',['beefy nacho griller']),item('Mini Skillet Bowl',95,'retired breakfast'),
- item('Cheesy Toasted Breakfast Burrito Bacon',55,'breakfast burrito cheese',['bacon cheesy toasted breakfast burrito']),
+ item('Cheesy Toasted Breakfast Burrito Bacon',55,'breakfast burrito cheese',['bacon cheesy toasted breakfast burrito','cheesy toasted breakfast burrito','breakfast burrito']),
  item('Cheesy Toasted Breakfast Burrito Sausage',55,'breakfast burrito cheese',['sausage cheesy toasted breakfast burrito']),
  item('Cheesy Toasted Breakfast Burrito Potato',70,'breakfast burrito cheese potato veggie',['potato cheesy toasted breakfast burrito']),
  item('Grande Toasted Breakfast Burrito Steak',80,'breakfast burrito',['steak grande toasted breakfast burrito']),
- item('Grande Toasted Breakfast Burrito Sausage',70,'breakfast burrito',['sausage grande toasted breakfast burrito']),
+ item('Grande Toasted Breakfast Burrito Sausage',70,'breakfast burrito',['sausage grande toasted breakfast burrito','grande toasted breakfast burrito']),
  item('Grande Toasted Breakfast Burrito Bacon',70,'breakfast burrito',['bacon grande toasted breakfast burrito']),
- item('Breakfast Quesadilla Sausage',70,'breakfast quesadilla',['sausage breakfast quesadilla']),item('Breakfast Quesadilla Bacon',65,'breakfast quesadilla',['bacon breakfast quesadilla']),
+ item('Breakfast Quesadilla Sausage',70,'breakfast quesadilla',['sausage breakfast quesadilla']),item('Breakfast Quesadilla Bacon',65,'breakfast quesadilla',['bacon breakfast quesadilla','breakfast quesadilla']),
  item('Breakfast Quesadilla Steak',80,'breakfast quesadilla',['steak breakfast quesadilla']),
  item('Breakfast California Crunchwrap',90,'breakfast',['california breakfast crunchwrap','california crunchwrap']),
- item('Breakfast Crunchwrap Bacon',35,'breakfast',['bacon breakfast crunchwrap']),item('Breakfast Crunchwrap Sausage',40,'breakfast',['sausage breakfast crunchwrap'])
+ item('Breakfast Crunchwrap Bacon',35,'breakfast',['bacon breakfast crunchwrap','breakfast crunchwrap']),item('Breakfast Crunchwrap Sausage',40,'breakfast',['sausage breakfast crunchwrap'])
 ];
 const by=tag=>items.filter(x=>x.tags.includes(tag));
 const named=(name,score,aliases=[])=>({name,score,aliases});
@@ -56,25 +57,19 @@ q('blackbean','Bean thinking','Name an item with “Black Bean” or “Black Be
 q('sweet','Sweet finish','Name a Taco Bell dessert.','The classics and the 2024 Decades comeback all count.',by('sweet'),['sides','decades']);
 q('sides','On the side','Name a savory Taco Bell side.','Think small side dishes, not main items or individual sauce packets.',by('side'),['sides']);
 q('breakfast','Early cravings','Name a Taco Bell breakfast food item.','Include the filling for burritos, quesadillas, and Crunchwraps.',by('breakfast'),['breakfast','retired']);
-q('decades','Time machine','Name an item from the 2024 Decades Menu.','Five throwbacks, from the ’60s through the ’00s.',by('decades'),['decades']);
-q('retired','Gone, but remembered','Name an item in Taco Bell’s August 2020 menu cuts.','Some came back later! This asks about the announced 2020 removals.',by('retired'),['retired']);
 q('soft','Soft spot','Name a soft taco from Taco Bell.','Past or present. Give the named menu item.',by('soft'),['tacos','retired']);
 q('crunchy','Crunch time','Name a crunchy or crispy taco.','Standard crunchy tacos, Doritos shells, and Cantina all count.',by('crunchy'),['tacos']);
 q('cheese-name','Say cheese','Name a food item with “Cheese” or “Cheesy” in its name.','Past or present. “Quesadilla” alone doesn’t count as the word cheese.',items.filter(x=>/chees/i.test(x.name)),['burritos','specialties','veggie','sides','breakfast','retired','tacos']);
-q('cantina','Cantina calling','Name a Cantina Chicken taco or burrito.','Give its full name. There are two taco styles.',by('cantina'),['tacos','burritos']);
 q('quesadilla','Folded favorites','Name a cheese or breakfast quesadilla.','For breakfast, include the filling. No custom orders.',by('quesadilla'),['veggie','breakfast']);
-q('breakfast-burrito','Morning wrap','Name a toasted breakfast burrito.','Include Cheesy or Grande and its filling.',items.filter(x=>x.name.includes('Toasted Breakfast')),['breakfast']);
 q('crunchwrap','Six-sided knowledge','Name a Crunchwrap variety.','Include the filling for breakfast versions.',items.filter(x=>x.name.includes('Crunchwrap')),['specialties','veggie','breakfast']);
 q('veggie-burrito','Beans in a blanket','Name a vegetarian burrito.','A named past or present item, without substitutions.',items.filter(x=>x.tags.includes('burrito')&&x.tags.includes('veggie')),['burritos','retired','decades','breakfast']);
-q('old-burrito','Burrito archive','Name a burrito from the 2020 cuts or 2024 Decades Menu.','Either historical list counts.',items.filter(x=>x.tags.includes('burrito')&&(x.tags.includes('retired')||x.tags.includes('decades'))),['retired','decades']);
 q('cheesy-side','Side of cheese','Name a savory side with “Cheese” or “Cheesy” in its name.','Give the whole side dish name.',by('side').filter(x=>/chees/i.test(x.name)),['sides']);
 q('bean-name','Bean there','Name a food item with “Bean” or “Beans” in its name.','Named menu items and sides count.',items.filter(x=>/bean/i.test(x.name)),['burritos','veggie','sides']);
-q('tostada-ingredients','Build a classic','Name a topping on the 2024 Decades Tostada.','Name one topping, not the shell.',[named('Refried beans',20,['beans']),named('Red sauce',75),named('Lettuce',35),named('Shredded cheese',40,['cheese','cheddar cheese'])],['decades']);
-q('meximelt-ingredients','Melt your mind','Name a filling in the 2024 Meximelt.','A cheese variety, the protein, or the prepared salsa counts.',[named('Seasoned beef',15,['beef']),named('Pico de gallo',55,['pico']),named('Three-cheese blend',35,['cheese','three cheese']),named('Mozzarella',95),named('Cheddar',60),named('Monterey Jack',85,['monterey jack cheese'])],['decades']);
-q('green-burrito','Green light','Name a filling in the 2024 Green Sauce Burrito.','The prepared sauce counts; individual sauce ingredients don’t.',[named('Refried beans',20,['beans']),named('Onions',65,['onion']),named('Cheddar cheese',45,['cheddar','cheese','shredded cheddar cheese']),named('Green sauce',30)],['decades']);
-q('gordita-ingredients','Inside the Gordita','Name a filling in the 2024 Beef Gordita Supreme.','The prepared cheese blend or any one of its cheese varieties counts.',[named('Seasoned beef',15,['beef']),named('Sour cream',35,['reduced fat sour cream']),named('Lettuce',30),named('Tomatoes',40,['tomato','diced tomatoes']),named('Three-cheese blend',50,['cheese','three cheese']),named('Mozzarella',95),named('Cheddar',65),named('Monterey Jack',85)],['decades']);
-q('nachos-box','Loaded knowledge','Name a topping in the 2020 Grande Nachos Box.','One topping, not the tortilla chips or drink.',[named('Seasoned beef',15,['beef']),named('Refried beans',30,['beans']),named('Nacho cheese sauce',25,['nacho cheese']),named('Three-cheese blend',70,['three cheese','cheese']),named('Pico de gallo',75,['pico']),named('Guacamole',60,['guac']),named('Sour cream',35,['reduced fat sour cream'])],['retired']);
-q('retired-potato','Potato flashback','Name a potato item in the August 2020 menu cuts.','Some of these favorites returned later.',by('retired').filter(x=>x.tags.includes('potato')),['retired']);
-q('long-name','Big name energy','Name a menu item with at least five words.','Use its full name. Hyphenated terms count as one word.',items.filter(x=>x.name.split(' ').length>=5),['tacos','burritos','breakfast','specialties','sides']);
 q('short-name','Keep it short','Name a menu food item with just one or two words.','Use the actual item name, not an abbreviation.',items.filter(x=>x.name.split(' ').length<=2),['tacos','burritos','specialties','sides','decades','retired']);
+q('any-item','Warm-up','Name anything on the Taco Bell menu.','Any food item, past or present.',items,['menu','tacos','burritos','specialties','sides']);
+q('toppings','What’s inside','Name something Taco Bell puts in its food.','A filling or topping, like a meat, cheese, or veggie.',[named('Seasoned beef',10,['beef','ground beef']),named('Cheese',10,['shredded cheese','cheddar','cheddar cheese','three cheese blend']),named('Lettuce',20),named('Sour cream',25),named('Tomatoes',30,['tomato','diced tomatoes']),named('Refried beans',30,['beans','pinto beans']),named('Nacho cheese',40,['nacho cheese sauce','queso']),named('Chicken',40,['grilled chicken','cantina chicken']),named('Steak',50,['grilled steak']),named('Rice',55,['seasoned rice']),named('Guacamole',55,['guac','avocado']),named('Potatoes',65,['potato','seasoned potatoes']),named('Black beans',75),named('Onions',80,['onion','diced onions']),named('Jalapeños',85,['jalapenos','jalapeno','jalapeño']),named('Pico de gallo',85,['pico']),named('Red tortilla strips',95,['tortilla strips','red strips','fiesta strips'])],['menu']);
+q('sauces','Saucy','Name a Taco Bell sauce.','Packets count, and so do the sauces inside the food.',[named('Hot sauce',10,['hot']),named('Fire sauce',10,['fire']),named('Mild sauce',30,['mild']),named('Diablo sauce',30,['diablo']),named('Nacho cheese sauce',40,['nacho cheese','cheese sauce']),named('Creamy jalapeño sauce',55,['creamy jalapeno','jalapeno sauce','creamy jalapeno sauce']),named('Chipotle sauce',65,['creamy chipotle','chipotle','creamy chipotle sauce']),named('Red sauce',75,['enchilada sauce']),named('Spicy ranch',85,['spicy ranch sauce']),named('Avocado verde salsa',90,['verde salsa','avocado salsa']),named('Breakfast salsa',95)],['menu']);
+q('drinks','Thirsty','Name a drink you can get at Taco Bell.','Fountain drinks, Freezes, and the rest of the drink menu count.',[named('Mountain Dew Baja Blast',10,['baja blast','baja','mtn dew baja blast']),named('Pepsi',20),named('Mountain Dew',35,['mtn dew']),named('Diet Pepsi',50),named('Dr Pepper',60,['dr. pepper']),named('Baja Blast Freeze',70,['freeze','baja freeze','mountain dew baja blast freeze']),named('Iced tea',80,['tea','unsweetened iced tea','brisk iced tea','lipton iced tea']),named('Lemonade',85,['pink lemonade','brisk lemonade']),named('Coffee',90,['iced coffee','cold brew']),named('Water',95,['bottled water','cup of water'])],['drinks']);
+q('taco-name','Taco talk','Name a menu item with “Taco” in its name.','Past or present. Give the item’s name.',items.filter(x=>/taco/i.test(x.name)),['tacos']);
+q('nacho-name','Nacho business','Name a menu item with “Nacho” or “Nachos” in its name.','Fries, chips, and tacos all count.',items.filter(x=>/nacho/i.test(x.name)),['tacos','sides','retired']);
 export {questions};

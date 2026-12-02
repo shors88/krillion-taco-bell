@@ -1,9 +1,9 @@
 import {questions} from './data.js';
-import {matchAnswer, selectRound, rarity, rank, tier, TIERS} from './engine.js';
+import {matchAnswer, selectRound, rank, tier, TIERS, pointsFor} from './engine.js';
 
 const ROUND_SIZE = 7;
 const SECONDS = 25;
-const RECENT_LIMIT = 21;
+const RECENT_LIMIT = 14;
 const app = document.querySelector('#app');
 const rules = document.querySelector('#rules');
 const announcement = document.querySelector('#announcement');
@@ -22,7 +22,7 @@ function save(key, value) {
 
 // ---------- helpers ----------
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const maxScore = q => Math.max(...q.answers.map(a => a.score));
+const maxScore = q => Math.max(...q.answers.map(a => pointsFor(a.score)));
 const announce = text => { announcement.textContent = ''; setTimeout(() => { announcement.textContent = text; }, 30); };
 const hostOf = url => { try { return new URL(url).pathname.split('/').filter(Boolean).pop().replace(/-/g,' '); } catch { return url; } };
 
@@ -106,7 +106,7 @@ function renderQuestion() {
           <input id="answer" name="answer" placeholder="Type one answer…" maxlength="80" autocapitalize="off" spellcheck="false">
           <button class="primary" type="submit">Lock it in</button>
         </div>
-        <div class="input-bottom"><span>One shot per prompt. Press Enter to submit.</span><button type="button" class="text-button" id="skip">Skip</button></div>
+        <div class="input-bottom"><span id="guess-note">Not on the list? The screen shakes and you guess again.</span><button type="button" class="text-button" id="skip">Skip</button></div>
       </form>
     </div>
     <div class="heat-scale" aria-label="Point scale">${TIERS.slice(1).map(t => `<span>${t.name}</span>`).join('')}</div>
@@ -138,28 +138,44 @@ function startTimer() {
 
 function submit(raw, how) {
   if (!state || state.answered) return;
-  state.answered = true;
-  stopTimer();
   const q = state.round[state.index];
   const input = raw.trim();
   const match = input ? matchAnswer(input, q.answers) : null;
-  const points = match ? match.score : 0;
-  state.results.push({q, input, match, points, how});
+  // A guess that isn't on the list shakes the screen and lets you try again.
+  if (!match && how === 'answer') { reject(input); return; }
+  state.answered = true;
+  stopTimer();
+  const t = match ? tier(match.score) : TIERS[0];
+  state.results.push({q, input: match ? input : '', match, points: t.points, how, t});
   renderResult();
+}
+
+function reject(input) {
+  const wrap = app.querySelector('.game-wrap');
+  const field = app.querySelector('#answer');
+  const note = app.querySelector('#guess-note');
+  wrap.classList.remove('shake');
+  void wrap.offsetWidth; // restart the animation
+  wrap.classList.add('shake');
+  if (navigator.vibrate) navigator.vibrate(120);
+  note.textContent = `“${input}” isn’t on the menu. Try again.`;
+  note.classList.add('wrong');
+  field.value = '';
+  field.focus();
+  announce(`${input} is not on the list. Try again.`);
 }
 
 function renderResult() {
   const {round, index, results} = state;
   const r = results[index];
-  const {q, input, match, points, how} = r;
+  const {q, input, match, points, how, t} = r;
   const total = results.reduce((s, x) => s + x.points, 0);
   app.querySelector('.score-label strong').textContent = total;
   app.querySelectorAll('.step')[index].className = 'step done';
-  const t = tier(points);
   let answerLine, note;
   if (match) {
     answerLine = `“${esc(match.name)}”`;
-    const deeper = q.answers.filter(a => a.score > points).length;
+    const deeper = q.answers.filter(a => pointsFor(a.score) > points).length;
     note = deeper ? `${deeper} answer${deeper === 1 ? '' : 's'} would have scored higher.` : 'That’s the top answer for this prompt.';
   } else {
     answerLine = input ? `“${esc(input)}”` : how === 'timeout' ? 'Out of time' : 'Skipped';
@@ -176,7 +192,7 @@ function renderResult() {
       <p class="result-note">${note}</p>
       <details>
         <summary>See all ${sorted.length} accepted answers</summary>
-        <div class="answer-list">${sorted.map(a => `<div><span>${esc(a.name)}</span><b>${a.score}</b></div>`).join('')}</div>
+        <div class="answer-list">${sorted.map(a => `<div><span>${esc(a.name)}</span><b>${pointsFor(a.score)}</b></div>`).join('')}</div>
         <div class="source-links">${q.sources.map(s => `<a href="${esc(s)}" target="_blank" rel="noreferrer">${esc(hostOf(s))}</a>`).join('')}</div>
       </details>
       <button class="primary next" id="next">${last ? 'See my results' : 'Dive deeper ▼'}</button>
@@ -200,7 +216,7 @@ function renderFinish() {
   if (newBest) save(key, total);
   save('played', load('played', 0) + 1);
   const date = new Date().toLocaleDateString(undefined, {month: 'short', day: 'numeric', year: 'numeric'});
-  const share = `Taco Bell Krillion${isPractice ? ' (practice)' : ''}: ${total} pts, ${rank(total)}\n${results.map(r => tier(r.points).emoji).join('')}\n${location.href}`;
+  const share = `Taco Bell Krillion${isPractice ? ' (practice)' : ''}: ${total} pts, ${rank(total)}\n${results.map(r => r.t.emoji).join('')}\n${location.href}`;
   app.innerHTML = `
   <section class="finish">
     <div class="finish-head">
@@ -220,7 +236,7 @@ function renderFinish() {
       ${results.map((r, i) => `
       <div class="receipt-row">
         <b>${i + 1}</b>
-        <div>${esc(r.q.prompt)}<p>${r.match ? esc(r.match.name) + ' · ' + rarity(r.points) : r.input ? `“${esc(r.input)}” · no match` : r.how === 'timeout' ? 'Time ran out' : 'Skipped'}</p></div>
+        <div>${esc(r.q.prompt)}<p>${r.match ? esc(r.match.name) + ' · ' + r.t.name : r.input ? `“${esc(r.input)}” · no match` : r.how === 'timeout' ? 'Time ran out' : 'Skipped'}</p></div>
         <b>${r.points}</b>
       </div>`).join('')}
       <div class="receipt-foot">TOTAL ${total} · THANKS FOR THINKING DEEP</div>
@@ -228,7 +244,7 @@ function renderFinish() {
     <details class="finish-review">
       <summary>Review the deepest cuts you missed</summary>
       ${results.map(r => { const top = [...r.q.answers].sort((a, b) => b.score - a.score).slice(0, 4);
-        return `<p>${esc(r.q.prompt)}</p><div class="answer-list">${top.map(a => `<div><span>${esc(a.name)}</span><b>${a.score}</b></div>`).join('')}</div>`; }).join('')}
+        return `<p>${esc(r.q.prompt)}</p><div class="answer-list">${top.map(a => `<div><span>${esc(a.name)}</span><b>${pointsFor(a.score)}</b></div>`).join('')}</div>`; }).join('')}
     </details>
   </section>`;
   app.querySelector('#again').addEventListener('click', startRound);

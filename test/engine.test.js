@@ -18,7 +18,7 @@ test('matchAnswer accepts names, aliases and small typos, rejects junk', () => {
 });
 
 test('selectRound returns 7 distinct prompts and prefers unseen ones', () => {
-  const recent = questions.slice(0, 20).map(q => q.id);
+  const recent = questions.slice(0, 10).map(q => q.id);
   const round = selectRound(questions, recent);
   assert.equal(round.length, 7);
   assert.equal(new Set(round.map(q => q.id)).size, 7);
@@ -41,4 +41,18 @@ test('every question is playable', () => {
     assert.ok(q.answers.length >= 2, `${q.id} needs answers`);
     assert.ok(q.sources.every(Boolean), `${q.id} has a missing source key`);
   }
+});
+
+test('tiers pay fixed points', async () => {
+  const {pointsFor} = await import('../engine.js');
+  assert.deepEqual([15, 35, 60, 85, 95].map(pointsFor), [10, 30, 60, 85, 100]);
+});
+
+test('easy prompts accept everyday answers', () => {
+  const answers = id => questions.find(q => q.id === id).answers;
+  assert.equal(matchAnswer('beef', answers('toppings')).name, 'Seasoned beef');
+  assert.equal(matchAnswer('jalapeños', answers('toppings')).name, 'Jalapeños');
+  assert.equal(matchAnswer('baja blast', answers('drinks')).name, 'Mountain Dew Baja Blast');
+  assert.equal(matchAnswer('diablo', answers('sauces')).name, 'Diablo sauce');
+  assert.equal(matchAnswer('breakfast crunchwrap', answers('breakfast')).name, 'Breakfast Crunchwrap Bacon');
 });
