@@ -42,3 +42,8 @@ test('every question is playable', () => {
     assert.ok(q.sources.every(Boolean), `${q.id} has a missing source key`);
   }
 });
+
+test('tiers pay fixed points', async () => {
+  const {pointsFor} = await import('../engine.js');
+  assert.deepEqual([15, 35, 60, 85, 95].map(pointsFor), [10, 30, 60, 85, 100]);
+});

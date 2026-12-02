@@ -20,9 +20,11 @@ export function selectRound(questions,recent=[],random=Math.random) {
  return [...unseen,...old].slice(0,7);
 }
 export const TIERS=[
- {name:'Miss',min:0,emoji:'⬛'},{name:'Burrito',min:1,emoji:'🌯'},{name:'Chalupa',min:35,emoji:'🌮'},
- {name:'Crunchwrap',min:60,emoji:'🫓'},{name:'Mexican Pizza',min:85,emoji:'🍕'},{name:'Golden Burrito',min:95,emoji:'🏆'}
+ {name:'Miss',min:0,points:0,emoji:'⬛'},{name:'Burrito',min:1,points:10,emoji:'🌯'},{name:'Chalupa',min:35,points:30,emoji:'🌮'},
+ {name:'Crunchwrap',min:60,points:60,emoji:'🫓'},{name:'Mexican Pizza',min:85,points:85,emoji:'🍕'},{name:'Golden Burrito',min:95,points:100,emoji:'🏆'}
 ];
 export function tier(score){return [...TIERS].reverse().find(t=>score>=t.min);}
 export function rarity(score){return tier(score).name;}
+// Rarity scores in data.js pick the tier; the tier sets the fixed points.
+export function pointsFor(score){return tier(score).points;}
 export function rank(score){return score>=560?'Bell legend':score>=420?'Sauce boss':score>=280?'Drive-thru regular':score>=140?'Late-night enthusiast':'Fresh to the Bell';}
