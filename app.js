@@ -1,5 +1,5 @@
 import {questions} from './data.js';
-import {matchAnswer, selectRound, rarity, rank} from './engine.js';
+import {matchAnswer, selectRound, rarity, rank, tier, TIERS} from './engine.js';
 
 const ROUND_SIZE = 7;
 const SECONDS = 25;
@@ -36,41 +36,43 @@ function stopTimer() { clearInterval(timerId); timerId = null; }
 function renderHome() {
   stopTimer();
   state = null;
-  const best = load('best', 0), practiceBest = load('practiceBest', 0), played = load('played', 0);
+  document.body.classList.add('is-home');
+  const best = load('best', 0);
+  const floaters = ['🌮','🌯','🌶️','🌮','🫔','🌯','🌮','🌶️'];
   app.innerHTML = `
-  <section class="home">
-    <div>
-      <p class="eyebrow"><span class="dash"></span>SEVEN PROMPTS · ONE SHOT EACH</p>
-      <h1>Think outside<br>the <em>obvious.</em></h1>
-      <p class="intro">Anyone can name a Crunchy Taco. Dig deeper into the menu, past and present, and the rarer your answer, the bigger your score.</p>
-      <button class="primary start" id="start">Start a round →</button>
-      <label class="mode-toggle"><input type="checkbox" id="practice" ${practice ? 'checked' : ''}> Practice mode (no timer)</label>
-      <p class="best">Best round: <b>${best}</b> · Practice best: <b>${practiceBest}</b> · Rounds played: <b>${played}</b></p>
-      ${storageOk ? '' : '<p class="storage-note">This browser is blocking storage, so stats will reset when you leave.</p>'}
+  <div class="scene" aria-hidden="true">
+    <div class="sky-stars"></div>
+    <div class="sun"></div>
+    ${floaters.map((f, i) => `<span class="floater" style="--x:${8 + i * 12}%;--d:${14 + (i % 3) * 5}s;--delay:${-i * 2.3}s">${f}</span>`).join('')}
+    <svg class="dunes" viewBox="0 0 1440 320" preserveAspectRatio="none">
+      <path fill="#5b2a6e" d="M0 170 C240 110 420 150 640 130 S1080 90 1440 140 V320 H0Z"/>
+      <path fill="#3d1a52" d="M0 220 C300 170 520 230 820 200 S1200 170 1440 210 V320 H0Z"/>
+      <g fill="#2a0f3b">
+        <path d="M180 230 v-70 a12 12 0 0 1 24 0 v70z M168 200 v-22 a8 8 0 0 1 16 0 v22z M200 190 v-18 a8 8 0 0 1 16 0 v26 h-16z M168 196 h20 v10 h-20z"/>
+        <path d="M1180 225 v-90 a14 14 0 0 1 28 0 v90z M1162 185 v-26 a9 9 0 0 1 18 0 v32 h-18z M1206 170 v-22 a9 9 0 0 1 18 0 v30 h-18z"/>
+      </g>
+      <path fill="#1f0b2e" d="M0 265 C360 240 700 280 1040 255 S1320 245 1440 260 V320 H0Z"/>
+    </svg>
+  </div>
+  <section class="home-center">
+    <h1 class="wordmark"><small>TACO BELL</small>KRILLION</h1>
+    <p class="tagline">7 prompts · 25 seconds each · rarer answers taste better</p>
+    <button class="primary begin" id="start">Begin eating</button>
+    <div class="home-links">
+      <button class="text-button" id="how">How to play</button>
+      <label class="mode-toggle"><input type="checkbox" id="practice" ${practice ? 'checked' : ''}> Practice</label>
+      ${best ? `<span>Best ${best}</span>` : ''}
     </div>
-    <div class="hero-art" aria-hidden="true">
-      <div class="orbit"></div>
-      <span class="star">✳</span><span class="star small">✳</span>
-      <div class="packet">
-        <div class="packet-top">FRESH ROUND</div>
-        <h2>Hot<br>Takes</h2>
-        <div class="taco">🌮</div>
-        <p class="tiny">7 PROMPTS · 25 SEC</p>
-      </div>
-      <div class="sticker">AIM FOR<strong>700</strong>POINTS</div>
-    </div>
-  </section>
-  <section class="feature-strip">
-    <div class="feature"><span class="number">01</span><div><b>Read the prompt</b><p>Seven random menu challenges per round.</p></div></div>
-    <div class="feature"><span class="number">02</span><div><b>Go deep</b><p>Classics score low. Deep cuts score high.</p></div></div>
-    <div class="feature"><span class="number">03</span><div><b>Lock it in</b><p>One answer, 25 seconds. Typos are forgiven.</p></div></div>
+    ${storageOk ? '' : '<p class="storage-note">Storage is blocked, so stats reset when you leave.</p>'}
   </section>`;
   app.querySelector('#start').addEventListener('click', startRound);
+  app.querySelector('#how').addEventListener('click', () => openRules());
   app.querySelector('#practice').addEventListener('change', e => { practice = e.target.checked; save('practice', practice); });
 }
 
 // ---------- game ----------
 function startRound() {
+  document.body.classList.remove('is-home');
   const recent = load('recent', []);
   const round = selectRound(questions, recent).slice(0, ROUND_SIZE);
   save('recent', [...round.map(q => q.id), ...recent].slice(0, RECENT_LIMIT));
@@ -107,7 +109,7 @@ function renderQuestion() {
         <div class="input-bottom"><span>One shot per prompt. Press Enter to submit.</span><button type="button" class="text-button" id="skip">Skip</button></div>
       </form>
     </div>
-    <div class="heat-scale" aria-label="Point scale"><span>Classic</span><span>Fan favorite</span><span>Extra spicy</span><span>Deep cut</span></div>
+    <div class="heat-scale" aria-label="Point scale">${TIERS.slice(1).map(t => `<span>${t.name}</span>`).join('')}</div>
   </section>`;
   const input = app.querySelector('#answer');
   input.focus();
@@ -153,42 +155,42 @@ function renderResult() {
   const total = results.reduce((s, x) => s + x.points, 0);
   app.querySelector('.score-label strong').textContent = total;
   app.querySelectorAll('.step')[index].className = 'step done';
-  let title, body, pill;
+  const t = tier(points);
+  let answerLine, note;
   if (match) {
-    pill = rarity(points);
-    title = match.name;
-    body = input.toLowerCase() === match.name.toLowerCase() ? 'Accepted.' : `Accepted “${esc(input)}” as ${esc(match.name)}.`;
+    answerLine = `“${esc(match.name)}”`;
     const deeper = q.answers.filter(a => a.score > points).length;
-    body += deeper ? ` ${deeper} answer${deeper === 1 ? '' : 's'} would have scored higher.` : ' That was the deepest cut on the list!';
+    note = deeper ? `${deeper} answer${deeper === 1 ? '' : 's'} would have scored higher.` : 'That’s the top answer for this prompt.';
   } else {
-    pill = how === 'timeout' ? 'Time’s up' : how === 'skip' ? 'Skipped' : 'No match';
-    title = how === 'timeout' && !input ? 'Out of time' : how === 'skip' ? 'Passed on this one' : `“${esc(input)}” isn’t on our list`;
-    body = 'No points this time. Check the full list below for next round.';
+    answerLine = input ? `“${esc(input)}”` : how === 'timeout' ? 'Out of time' : 'Skipped';
+    note = input ? 'Not on our menu for this prompt.' : 'No order placed.';
   }
   const sorted = [...q.answers].sort((a, b) => b.score - a.score);
   const last = index === round.length - 1;
   app.querySelector('#play').innerHTML = `
-    <div class="result-card" tabindex="-1">
-      <div class="result-top">
-        <div><span class="pill">${esc(pill)}</span><h3>${match ? esc(title) : title}</h3><p>${body}</p></div>
-        <div class="points">+${points}</div>
-      </div>
+    <div class="result-card tier-${t.min}" tabindex="-1">
+      <div class="tier-emoji" aria-hidden="true">${t.emoji}</div>
+      <div class="tier-name">${esc(t.name)}</div>
+      <p class="result-answer">${answerLine}</p>
+      <p class="result-points">+${points} PTS</p>
+      <p class="result-note">${note}</p>
       <details>
         <summary>See all ${sorted.length} accepted answers</summary>
         <div class="answer-list">${sorted.map(a => `<div><span>${esc(a.name)}</span><b>${a.score}</b></div>`).join('')}</div>
         <div class="source-links">${q.sources.map(s => `<a href="${esc(s)}" target="_blank" rel="noreferrer">${esc(hostOf(s))}</a>`).join('')}</div>
       </details>
-      <button class="primary next" id="next">${last ? 'See my results →' : 'Next prompt →'}</button>
+      <button class="primary next" id="next">${last ? 'See my results' : 'Dive deeper ▼'}</button>
     </div>`;
   const next = app.querySelector('#next');
   next.addEventListener('click', () => { if (last) renderFinish(); else { state.index += 1; renderQuestion(); } });
   next.focus();
-  announce(match ? `${match.name}. ${points} points, ${rarity(points)}.` : `${pill}. No points.`);
+  announce(`${t.name}. ${match ? match.name + ', ' : ''}${points} points.`);
 }
 
 // ---------- finish ----------
 function renderFinish() {
   stopTimer();
+  document.body.classList.remove('is-home');
   const {results, practice: isPractice} = state;
   const total = results.reduce((s, r) => s + r.points, 0);
   const possible = results.reduce((s, r) => s + maxScore(r.q), 0);
@@ -198,7 +200,7 @@ function renderFinish() {
   if (newBest) save(key, total);
   save('played', load('played', 0) + 1);
   const date = new Date().toLocaleDateString(undefined, {month: 'short', day: 'numeric', year: 'numeric'});
-  const share = `Taco Bell Krillion${isPractice ? ' (practice)' : ''}: ${total} pts, ${rank(total)}\n${results.map(r => r.points >= 85 ? '🟩' : r.points >= 60 ? '🟨' : r.points >= 35 ? '🟪' : r.points > 0 ? '⬜' : '⬛').join('')}\n${location.href}`;
+  const share = `Taco Bell Krillion${isPractice ? ' (practice)' : ''}: ${total} pts, ${rank(total)}\n${results.map(r => tier(r.points).emoji).join('')}\n${location.href}`;
   app.innerHTML = `
   <section class="finish">
     <div class="finish-head">

@@ -26,8 +26,10 @@ test('selectRound returns 7 distinct prompts and prefers unseen ones', () => {
 });
 
 test('rarity and rank tiers', () => {
-  assert.equal(rarity(15), 'Classic');
-  assert.equal(rarity(95), 'Deep cut');
+  assert.equal(rarity(0), 'Miss');
+  assert.equal(rarity(15), 'Burrito');
+  assert.equal(rarity(60), 'Crunchwrap');
+  assert.equal(rarity(95), 'Golden Burrito');
   assert.equal(rank(0), 'Fresh to the Bell');
   assert.equal(rank(600), 'Bell legend');
 });
