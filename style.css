@@ -40,3 +40,27 @@ body.is-home main{display:flex;align-items:center;justify-content:center}
 @media(prefers-reduced-motion:reduce){.shake{animation:none}}
 #guess-note.wrong{color:#ffb5b5}
 .shake .answer-row input{border-color:#ffb5b5}
+/* ---- start screen sinks away ---- */
+.home-center.leaving{animation:sink .42s cubic-bezier(.55,0,.8,.3) forwards}
+@keyframes sink{to{opacity:0;transform:translateY(60px) scale(.96);filter:blur(3px)}}
+/* ---- question screen drops in ---- */
+.game-wrap.enter>*{animation:drop .55s cubic-bezier(.2,.9,.3,1.25) both}
+.game-wrap.enter>:nth-child(1){animation-delay:0s}
+.game-wrap.enter>:nth-child(2){animation-delay:.06s}
+.game-wrap.enter>:nth-child(3){animation-delay:.12s}
+.game-wrap.enter>:nth-child(4){animation:none}
+.game-wrap.enter>:nth-child(5){animation-delay:.55s}
+.game-wrap.enter>:nth-child(6){animation-delay:.68s}
+.game-wrap.enter>:nth-child(7){animation-delay:.8s}
+@keyframes drop{from{opacity:0;transform:translateY(-28px)}to{opacity:1;transform:none}}
+.question .word{display:inline-block;animation:word .5s cubic-bezier(.2,.9,.3,1.3) both;animation-delay:calc(.18s + var(--i) * .055s)}
+@keyframes word{from{opacity:0;transform:translateY(-34px) rotate(-4deg)}to{opacity:1;transform:none}}
+/* ---- background fizz while playing ---- */
+.fizz{display:none;position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 115%,#2bd4c455,transparent 55%)}
+body.is-playing .fizz{display:block}
+.bubble{position:absolute;left:var(--x);bottom:-40px;width:var(--s);height:var(--s);border-radius:50%;border:1.5px solid #6ff0e077;background:radial-gradient(circle at 30% 30%,#ffffff55,#2bd4c422 60%,transparent 70%);animation:rise var(--d) linear infinite,sway calc(var(--d) / 3) ease-in-out infinite alternate;animation-delay:var(--delay)}
+@keyframes rise{from{bottom:-40px;opacity:0}10%{opacity:.9}85%{opacity:.7}to{bottom:105vh;opacity:0}}
+@keyframes sway{from{margin-left:calc(var(--sway) * -1)}to{margin-left:var(--sway)}}
+.fizz-snack{position:absolute;left:var(--x);bottom:-60px;font-size:28px;opacity:.22;animation:rise var(--d) linear infinite,spin calc(var(--d) / 2) linear infinite;animation-delay:var(--delay)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.game-wrap.enter>*,.question .word,.home-center.leaving{animation:none!important}.bubble,.fizz-snack{animation:none;opacity:.35;bottom:calc(var(--x) / 1.3)}}
