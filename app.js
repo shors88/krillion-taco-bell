@@ -37,6 +37,7 @@ function renderHome() {
   stopTimer();
   state = null;
   document.body.classList.add('is-home');
+  document.body.classList.remove('is-playing');
   const best = load('best', 0);
   const floaters = ['🌮','🌯','🌶️','🌮','🫔','🌯','🌮','🌶️'];
   app.innerHTML = `
@@ -71,7 +72,19 @@ function renderHome() {
 }
 
 // ---------- game ----------
+const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 function startRound() {
+  const home = app.querySelector('.home-center');
+  if (home && !reduceMotion()) {
+    // Let the start screen sink away before the first prompt drops in.
+    home.classList.add('leaving');
+    app.querySelector('#start').disabled = true;
+    setTimeout(beginRound, 420);
+  } else beginRound();
+}
+
+function beginRound() {
   document.body.classList.remove('is-home');
   const recent = load('recent', []);
   const round = selectRound(questions, recent).slice(0, ROUND_SIZE);
@@ -86,8 +99,9 @@ function renderQuestion() {
   const total = results.reduce((s, r) => s + r.points, 0);
   state.answered = false;
   state.left = SECONDS;
+  document.body.classList.add('is-playing');
   app.innerHTML = `
-  <section class="game-wrap">
+  <section class="game-wrap enter">
     <div class="game-top">
       <button class="text-button" id="quit">← Quit round</button>
       <span class="score-label">SCORE<strong>${total}</strong></span>
@@ -97,7 +111,7 @@ function renderQuestion() {
       <p class="eyebrow">PROMPT ${index + 1} OF ${round.length} · ${esc(q.category.toUpperCase())}</p>
       <span class="timer" id="timer" aria-label="Time left">${state.practice ? 'PRACTICE' : `0:${String(SECONDS).padStart(2, '0')}`}</span>
     </div>
-    <h2 class="question">${esc(q.prompt)}</h2>
+    <h2 class="question" aria-label="${esc(q.prompt)}">${q.prompt.split(' ').map((w, i) => `<span class="word" aria-hidden="true" style="--i:${i}">${esc(w)}</span>`).join(' ')}</h2>
     <p class="hint">${esc(q.hint)}</p>
     <div id="play">
       <form id="answer-form" autocomplete="off">
@@ -206,7 +220,7 @@ function renderResult() {
 // ---------- finish ----------
 function renderFinish() {
   stopTimer();
-  document.body.classList.remove('is-home');
+  document.body.classList.remove('is-home', 'is-playing');
   const {results, practice: isPractice} = state;
   const total = results.reduce((s, r) => s + r.points, 0);
   const possible = results.reduce((s, r) => s + maxScore(r.q), 0);
@@ -255,6 +269,17 @@ function renderFinish() {
   });
   announce(`Round complete. ${total} points. ${rank(total)}.`);
 }
+
+// ---------- background fizz while playing ----------
+// Soda bubbles rise behind the prompts, with the odd taco floating up among them.
+const fizz = document.createElement('div');
+fizz.className = 'fizz';
+fizz.setAttribute('aria-hidden', 'true');
+fizz.innerHTML = Array.from({length: 26}, (_, i) => {
+  const size = 6 + ((i * 7) % 22);
+  return `<span class="bubble" style="--x:${(i * 37) % 100}%;--s:${size}px;--d:${7 + (i % 6) * 1.6}s;--delay:${-(i * 1.3) % 11}s;--sway:${i % 2 ? 18 : -18}px"></span>`;
+}).join('') + ['🌮', '🌯', '🌶️'].map((e, i) => `<span class="fizz-snack" style="--x:${18 + i * 31}%;--d:${22 + i * 6}s;--delay:${-i * 9}s">${e}</span>`).join('');
+document.body.prepend(fizz);
 
 // ---------- rules dialog ----------
 function openRules() { if (!rules.open) rules.showModal(); }
