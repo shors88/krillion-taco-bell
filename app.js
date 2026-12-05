@@ -75,6 +75,43 @@ function renderHome() {
 // ---------- game ----------
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// Tick a number up from `from` to `to`, easing out so it lands softly.
+function countUp(el, from, to, ms = 700, format = n => n) {
+  if (!el) return;
+  if (reduceMotion() || from === to) { el.textContent = format(to); return; }
+  const start = performance.now();
+  const step = now => {
+    const p = Math.min((now - start) / ms, 1);
+    el.textContent = format(Math.round(from + (to - from) * (1 - (1 - p) ** 3)));
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+// Throw a handful of emoji out from an element. Each piece cleans itself up.
+function burst(origin, emojis, count = 18) {
+  if (!origin || reduceMotion()) return;
+  const box = origin.getBoundingClientRect();
+  const layer = document.createElement('div');
+  layer.className = 'burst';
+  layer.setAttribute('aria-hidden', 'true');
+  layer.style.left = `${box.left + box.width / 2}px`;
+  layer.style.top = `${box.top + box.height / 2}px`;
+  for (let i = 0; i < count; i++) {
+    const angle = (i / count) * Math.PI * 2 + Math.random() * .4;
+    const dist = 90 + Math.random() * 130;
+    const bit = document.createElement('span');
+    bit.textContent = emojis[i % emojis.length];
+    bit.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+    bit.style.setProperty('--ty', `${Math.sin(angle) * dist - 60}px`);
+    bit.style.setProperty('--r', `${(Math.random() - .5) * 540}deg`);
+    bit.style.setProperty('--delay', `${Math.random() * 80}ms`);
+    layer.append(bit);
+  }
+  document.body.append(layer);
+  setTimeout(() => layer.remove(), 1400);
+}
+
 function startRound() {
   const home = app.querySelector('.home-center');
   if (home && !reduceMotion()) {
@@ -185,7 +222,9 @@ function renderResult() {
   const r = results[index];
   const {q, input, match, points, how, t} = r;
   const total = results.reduce((s, x) => s + x.points, 0);
-  app.querySelector('.score-label strong').textContent = total;
+  const scoreEl = app.querySelector('.score-label strong');
+  countUp(scoreEl, total - points, total, 900);
+  if (points) { scoreEl.classList.remove('bump'); void scoreEl.offsetWidth; scoreEl.classList.add('bump'); }
   app.querySelectorAll('.step')[index].className = 'step done';
   let answerLine, note;
   if (match) {
@@ -203,7 +242,7 @@ function renderResult() {
       <div class="tier-emoji" aria-hidden="true">${t.emoji}</div>
       <div class="tier-name">${esc(t.name)}</div>
       <p class="result-answer">${answerLine}</p>
-      <p class="result-points">+${points} PTS</p>
+      <p class="result-points">+<span id="gained">${points}</span> PTS</p>
       <p class="result-note">${note}</p>
       <details>
         <summary>See all ${sorted.length} accepted answers</summary>
@@ -215,6 +254,11 @@ function renderResult() {
   const next = app.querySelector('#next');
   next.addEventListener('click', () => { if (last) renderFinish(); else { state.index += 1; renderQuestion(); } });
   next.focus();
+  countUp(app.querySelector('#gained'), 0, points, 800);
+  // Bigger cuts get a bigger celebration.
+  const card = app.querySelector('.result-card');
+  if (points >= 100) burst(card.querySelector('.tier-emoji'), ['🏆', '✨', '🌯', '⭐'], 28);
+  else if (points >= 60) burst(card.querySelector('.tier-emoji'), [t.emoji, '✨', '🌶️'], 16);
   announce(`${t.name}. ${match ? match.name + ', ' : ''}${points} points.`);
 }
 

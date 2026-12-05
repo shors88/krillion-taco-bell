@@ -86,3 +86,26 @@ body.is-playing .fizz{display:block}
   .home-links{animation:fade-up .6s 1s ease-out both}
   @keyframes fade-up{from{opacity:0;transform:translateY(14px)}}
 }
+/* ---- result reveal: card pops, tier stamps down, points count up ---- */
+.burst{position:fixed;width:0;height:0;pointer-events:none;z-index:50}
+.burst span{position:absolute;left:-14px;top:-14px;font-size:26px;animation:fling 1.1s cubic-bezier(.15,.7,.35,1) both;animation-delay:var(--delay)}
+@keyframes fling{0%{opacity:0;transform:scale(.3)}12%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translate(var(--tx),calc(var(--ty) + 80px)) rotate(var(--r)) scale(.9)}}
+.score-label strong{display:inline-block;font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:no-preference){
+  .result-card{animation:card-pop .45s cubic-bezier(.2,1.3,.4,1) both}
+  @keyframes card-pop{from{opacity:0;transform:translateY(24px) scale(.94)}}
+  .result-card .tier-emoji{animation:emoji-spin .75s .1s cubic-bezier(.2,1.5,.4,1) both}
+  @keyframes emoji-spin{from{opacity:0;transform:scale(0) rotate(-200deg)}}
+  .result-card .tier-name{animation:stamp .45s .3s cubic-bezier(.3,1.6,.5,1) both}
+  @keyframes stamp{from{opacity:0;transform:scale(2.2);letter-spacing:14px}}
+  .result-card>p,.result-card details,.result-card .next{animation:fade-up .4s ease-out both}
+  .result-card .result-answer{animation-delay:.5s}
+  .result-card .result-points{animation-delay:.6s}
+  .result-card .result-note{animation-delay:.7s}
+  .result-card details{animation-delay:.8s}
+  .result-card .next{animation-delay:.9s}
+  .tier-95{animation:card-pop .45s cubic-bezier(.2,1.3,.4,1) both,gold-glow 2.4s .5s ease-in-out infinite}
+  @keyframes gold-glow{50%{box-shadow:0 0 0 2px #ffd36e66,0 0 46px #ffd36e44}}
+  .score-label strong.bump{animation:bump .5s cubic-bezier(.3,1.8,.5,1)}
+  @keyframes bump{40%{transform:scale(1.45);color:#fff}}
+}
