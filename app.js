@@ -183,6 +183,8 @@ function startTimer() {
     state.left -= 1;
     el.textContent = `0:${String(Math.max(state.left, 0)).padStart(2, '0')}`;
     el.classList.toggle('urgent', state.left <= 5);
+    if (state.left <= 5) { el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick'); }
+    app.querySelector('.step.active')?.style.setProperty('--left', state.left / SECONDS);
     if (state.left === 5) announce('Five seconds left');
     if (state.left <= 0) submit(app.querySelector('#answer')?.value ?? '', 'timeout');
   }, 1000);

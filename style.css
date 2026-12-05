@@ -109,3 +109,15 @@ body.is-playing .fizz{display:block}
   .score-label strong.bump{animation:bump .5s cubic-bezier(.3,1.8,.5,1)}
   @keyframes bump{40%{transform:scale(1.45);color:#fff}}
 }
+/* ---- timer: active step drains, last five seconds throb ---- */
+.step{position:relative;overflow:hidden}
+.step.active{background:#ffffff15}
+.step.active:after{content:'';position:absolute;inset:0;background:#c39afa;border-radius:inherit;transform-origin:left;transform:scaleX(var(--left,1));transition:transform 1s linear}
+.step.done{transition:background .4s}
+@media(prefers-reduced-motion:no-preference){
+  .step.active:before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,transparent,#ffffff88,transparent);animation:sheen 1.8s ease-in-out infinite}
+  @keyframes sheen{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+  .timer.tick{animation:tick .6s cubic-bezier(.3,1.8,.5,1)}
+  @keyframes tick{30%{transform:scale(1.22);box-shadow:0 0 0 6px #ffb5b522}}
+  .is-playing .fizz{transition:background .6s}
+}
