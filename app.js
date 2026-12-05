@@ -283,7 +283,7 @@ function renderFinish() {
     <div class="finish-head">
       <p class="eyebrow">${isPractice ? 'PRACTICE ' : ''}ROUND COMPLETE</p>
       <h2>${esc(rank(total))}</h2>
-      <div class="total">${total}<span> / ${possible} possible</span></div>
+      <div class="total"><b id="final-total">${total}</b><span> / ${possible} possible</span></div>
       <p>${newBest ? (prevBest ? `New best! Your old ${isPractice ? 'practice ' : ''}best was ${prevBest}.` : 'Your first score on the board.') : `Your ${isPractice ? 'practice ' : ''}best is ${prevBest}.`}</p>
     </div>
     <div class="finish-actions">
@@ -295,7 +295,7 @@ function renderFinish() {
     <div class="receipt">
       <div class="receipt-header"><span>ORDER RECEIPT</span><span>${esc(date)}</span></div>
       ${results.map((r, i) => `
-      <div class="receipt-row">
+      <div class="receipt-row" style="--i:${i}">
         <b>${i + 1}</b>
         <div>${esc(r.q.prompt)}<p>${r.match ? esc(r.match.name) + ' · ' + r.t.name : r.input ? `“${esc(r.input)}” · no match` : r.how === 'timeout' ? 'Time ran out' : 'Skipped'}</p></div>
         <b>${r.points}</b>
@@ -314,6 +314,8 @@ function renderFinish() {
     try { await navigator.clipboard.writeText(share); e.target.textContent = 'Copied!'; }
     catch { const t = app.querySelector('#share-text'); t.hidden = false; t.select(); e.target.textContent = 'Copy the text below'; }
   });
+  countUp(app.querySelector('#final-total'), 0, total, 1400);
+  if (newBest && total) setTimeout(() => burst(app.querySelector('.total'), ['🎉', '🌮', '✨', '🌯', '⭐'], 30), 1200);
   announce(`Round complete. ${total} points. ${rank(total)}.`);
 }
 

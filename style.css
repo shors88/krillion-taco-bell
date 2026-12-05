@@ -121,3 +121,15 @@ body.is-playing .fizz{display:block}
   @keyframes tick{30%{transform:scale(1.22);box-shadow:0 0 0 6px #ffb5b522}}
   .is-playing .fizz{transition:background .6s}
 }
+/* ---- finish: total rolls up, receipt prints line by line ---- */
+.total b{font-weight:inherit;font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:no-preference){
+  .finish-head>*{animation:fade-up .5s ease-out both}
+  .finish-head h2{animation:stamp .5s .15s cubic-bezier(.3,1.6,.5,1) both}
+  .finish-head .total{animation-delay:.3s}
+  .finish-head>p:last-child{animation-delay:1.2s}
+  .finish-actions{animation:fade-up .5s .9s ease-out both}
+  .receipt{transform-origin:top;animation:print .7s 1s cubic-bezier(.3,1,.4,1) both}
+  @keyframes print{from{clip-path:inset(0 0 100% 0);transform:translateY(-12px)}to{clip-path:inset(0 0 0 0)}}
+  .receipt-row{animation:fade-up .35s both;animation-delay:calc(1.2s + var(--i) * .09s)}
+}
