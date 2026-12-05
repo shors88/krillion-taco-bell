@@ -43,6 +43,7 @@ function renderHome() {
   app.innerHTML = `
   <div class="scene" aria-hidden="true">
     <div class="sky-stars"></div>
+    ${Array.from({length: 14}, (_, i) => `<span class="twinkle" style="--x:${(i * 41 + 7) % 100}%;--y:${(i * 23 + 5) % 48}%;--d:${2.2 + (i % 5) * .7}s;--delay:${-(i * .9)}s"></span>`).join('')}
     <div class="sun"></div>
     ${floaters.map((f, i) => `<span class="floater" style="--x:${8 + i * 12}%;--d:${14 + (i % 3) * 5}s;--delay:${-i * 2.3}s">${f}</span>`).join('')}
     <svg class="dunes" viewBox="0 0 1440 320" preserveAspectRatio="none">
@@ -56,7 +57,7 @@ function renderHome() {
     </svg>
   </div>
   <section class="home-center">
-    <h1 class="wordmark"><small>TACO BELL</small>KRILLION</h1>
+    <h1 class="wordmark" aria-label="Taco Bell Krillion"><small aria-hidden="true">TACO BELL</small><span aria-hidden="true">${[...'KRILLION'].map((c, i) => `<span class="letter" style="--i:${i}">${c}</span>`).join('')}</span></h1>
     <p class="tagline">7 prompts · 25 seconds each · rarer answers taste better</p>
     <button class="primary begin" id="start">Begin eating</button>
     <div class="home-links">

@@ -64,3 +64,25 @@ body.is-playing .fizz{display:block}
 .fizz-snack{position:absolute;left:var(--x);bottom:-60px;font-size:28px;opacity:.22;animation:rise var(--d) linear infinite,spin calc(var(--d) / 2) linear infinite;animation-delay:var(--delay)}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.game-wrap.enter>*,.question .word,.home-center.leaving{animation:none!important}.bubble,.fizz-snack{animation:none;opacity:.35;bottom:calc(var(--x) / 1.3)}}
+/* ---- home entrance: letters bounce in, stars twinkle, sun breathes ---- */
+.twinkle{position:absolute;left:var(--x);top:var(--y);width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 6px 1px #fff8;opacity:.3}
+.wordmark .letter{display:inline-block}
+.begin{transition:transform .18s cubic-bezier(.3,1.6,.5,1),box-shadow .18s}
+@media(hover:hover){.begin:hover{transform:translate(-2px,-3px) rotate(-1deg);box-shadow:9px 10px 0 #2a0f3b}}
+@media(prefers-reduced-motion:no-preference){
+  .twinkle{animation:twinkle var(--d) ease-in-out infinite;animation-delay:var(--delay)}
+  @keyframes twinkle{50%{opacity:1;transform:scale(1.8)}}
+  .sun{animation:breathe 7s ease-in-out infinite}
+  @keyframes breathe{50%{box-shadow:0 0 90px 30px #ffb35c55;opacity:.9}}
+  .wordmark small{animation:fade-up .6s .1s ease-out both}
+  .wordmark .letter{animation:letter-in .7s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(.15s + var(--i) * .06s)}
+  @keyframes letter-in{from{opacity:0;transform:translateY(-70px) rotate(-12deg) scale(.6)}to{opacity:1;transform:none}}
+  @media(hover:hover){.wordmark .letter:hover{animation:letter-hop .5s cubic-bezier(.3,1.5,.5,1)}}
+  @keyframes letter-hop{40%{transform:translateY(-16px) rotate(-6deg)}}
+  .tagline{animation:fade-up .6s .7s ease-out both}
+  .begin{animation:fade-up .6s .85s ease-out both,nudge 3.2s 2.5s ease-in-out infinite}
+  .begin:hover,.begin:focus-visible{animation-play-state:running,paused}
+  @keyframes nudge{0%,86%,100%{rotate:0deg}90%{rotate:-2.5deg}94%{rotate:2.5deg}}
+  .home-links{animation:fade-up .6s 1s ease-out both}
+  @keyframes fade-up{from{opacity:0;transform:translateY(14px)}}
+}
