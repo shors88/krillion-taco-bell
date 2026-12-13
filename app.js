@@ -42,19 +42,10 @@ function renderHome() {
   const floaters = ['🌮','🌯','🌶️','🌮','🫔','🌯','🌮','🌶️'];
   app.innerHTML = `
   <div class="scene" aria-hidden="true">
-    <div class="sky-stars"></div>
-    ${Array.from({length: 14}, (_, i) => `<span class="twinkle" style="--x:${(i * 41 + 7) % 100}%;--y:${(i * 23 + 5) % 48}%;--d:${2.2 + (i % 5) * .7}s;--delay:${-(i * .9)}s"></span>`).join('')}
-    <div class="sun"></div>
+    <div class="rays"></div>
+    ${Array.from({length: 14}, (_, i) => `<span class="twinkle" style="--x:${(i * 41 + 7) % 100}%;--y:${(i * 23 + 5) % 70}%;--d:${2.2 + (i % 5) * .7}s;--delay:${-(i * .9)}s">✦</span>`).join('')}
     ${floaters.map((f, i) => `<span class="floater" style="--x:${8 + i * 12}%;--d:${14 + (i % 3) * 5}s;--delay:${-i * 2.3}s">${f}</span>`).join('')}
-    <svg class="dunes" viewBox="0 0 1440 320" preserveAspectRatio="none">
-      <path fill="#5b2a6e" d="M0 170 C240 110 420 150 640 130 S1080 90 1440 140 V320 H0Z"/>
-      <path fill="#3d1a52" d="M0 220 C300 170 520 230 820 200 S1200 170 1440 210 V320 H0Z"/>
-      <g fill="#2a0f3b">
-        <path d="M180 230 v-70 a12 12 0 0 1 24 0 v70z M168 200 v-22 a8 8 0 0 1 16 0 v22z M200 190 v-18 a8 8 0 0 1 16 0 v26 h-16z M168 196 h20 v10 h-20z"/>
-        <path d="M1180 225 v-90 a14 14 0 0 1 28 0 v90z M1162 185 v-26 a9 9 0 0 1 18 0 v32 h-18z M1206 170 v-22 a9 9 0 0 1 18 0 v30 h-18z"/>
-      </g>
-      <path fill="#1f0b2e" d="M0 265 C360 240 700 280 1040 255 S1320 245 1440 260 V320 H0Z"/>
-    </svg>
+    <div class="ticker"><div class="ticker-track">${Array.from({length: 2}, () => `<span>${TIERS.slice(1).map(t => `${t.emoji} ${esc(t.name.toUpperCase())} ${t.points}`).join(' <i>✦</i> ')} <i>✦</i> </span>`).join('')}</div></div>
   </div>
   <section class="home-center">
     <h1 class="wordmark" aria-label="Taco Bell Krillion"><small aria-hidden="true">TACO BELL</small><span aria-hidden="true">${[...'KRILLION'].map((c, i) => `<span class="letter" style="--i:${i}">${c}</span>`).join('')}</span></h1>
